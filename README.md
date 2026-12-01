@@ -50,4 +50,4 @@ Pushing to `main` deploys to production on Vercel. Other branches get preview de
 
 ## License
 
-Copyright (c) CatchKey. All rights reserved.
+Released under the [MIT License](./LICENSE).
