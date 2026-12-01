@@ -388,7 +388,12 @@
     renderDemo();
   }
 
-  langButtons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  langButtons.forEach(b => b.addEventListener('click', () => {
+  setLang(b.dataset.lang);
+  const url = new URL(location.href);
+  if (lang === 'es') url.searchParams.set('lang', 'es'); else url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+  }));
 
   function tick(){
     if (step < fields.length) { fields[step].classList.add('filled'); step++; }
