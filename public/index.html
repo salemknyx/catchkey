@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CatchKey | Private Voice Forms for Android</title>
+<meta name="description" content="Speak your answers in English or Spanish. CatchKey fills in your form on your phone. Review the details and export to Word." />
+<link rel="alternate" hreflang="en" href="https://catch-key.com/" />
+<link rel="alternate" hreflang="es" href="https://catch-key.com/?lang=es" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F5F3EE; --surface:#FFFFFF; --ink:#16181C; --muted:#5E636B;
+    --line:#E2DFD7; --accent:#1E5B47; --accent-soft:#E3EDE8; --amber:#C7772B;
+    --serif:"Instrument Serif", Georgia, serif;
+    --sans:"Geist", ui-sans-serif, system-ui, sans-serif;
+    --mono:"Geist Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* nav */
+  header.nav{position:sticky;top:0;z-index:10;background:rgba(245,243,238,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+  .logo-mark{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center}
+  .logo-mark span{width:10px;height:10px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 3px var(--accent)}
+  .nav ul{display:none;list-style:none;gap:28px;font-size:14px;color:var(--muted)}
+  .nav ul a{text-decoration:none}
+  .nav ul a:hover{color:var(--ink)}
+  @media(min-width:860px){.nav ul{display:flex}}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .nav-cta{display:none}
+  @media(min-width:480px){.nav-cta{display:inline-flex}}
+
+  .lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  .lang button{font:500 12px/1 var(--mono);letter-spacing:.06em;color:var(--muted);background:none;border:0;border-radius:999px;padding:7px 10px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  .lang button:hover:not([aria-pressed="true"]){color:var(--ink)}
+  .lang button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 var(--sans);padding:12px 18px;border-radius:999px;text-decoration:none;border:1px solid transparent;transition:transform .15s,background .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--ink);color:var(--bg)}
+  .btn-primary:hover{background:#000}
+  .btn-ghost{border-color:var(--line);background:var(--surface)}
+  .btn-sm{padding:9px 14px;font-size:13px}
+  .btn:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* hero */
+  .hero{padding:56px 0 72px}
+  .hero .wrap{display:flex;flex-direction:column;gap:48px}
+  @media(min-width:900px){.hero .wrap{flex-direction:row;align-items:center}.hero-copy{flex:1.1}.hero-visual{flex:1}}
+  .pill{display:inline-flex;align-items:center;gap:8px;font:500 12px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:999px}
+  .pill i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,80px);line-height:.98;letter-spacing:-.02em;margin:22px 0 20px;text-wrap:balance}
+  h1 em{color:var(--accent)}
+  .lede{font-size:18px;color:var(--muted);max-width:520px;text-wrap:pretty}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .note{margin-top:18px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .note b{font-weight:500;color:var(--ink)}
+
+  /* phone */
+  .hero-visual{display:flex;justify-content:center}
+  .phone{width:100%;max-width:340px;background:var(--ink);border-radius:40px;padding:12px;box-shadow:0 40px 80px -30px rgba(22,24,28,.45)}
+  .screen{background:var(--bg);border-radius:30px;padding:22px 18px 18px;min-height:540px;display:flex;flex-direction:column;gap:14px}
+  .screen-top{display:flex;justify-content:space-between;align-items:center;font:500 11px var(--mono);color:var(--muted)}
+  .screen-top b{color:var(--ink);font-weight:500}
+  .form-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .form-card h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .form-card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .field{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .field label{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .field .val{min-height:22px;margin-top:4px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .field .val .ph{color:#B5B1A7}
+  .field.filled .val .ph{display:none}
+  .field .txt{opacity:0;transform:translateY(4px);transition:.4s}
+  .field.filled .txt{opacity:1;transform:none}
+  .check{width:16px;height:16px;border-radius:50%;background:var(--accent);display:none;place-items:center;flex-shrink:0}
+  .check svg{width:10px;height:10px}
+  .field.filled .check{display:grid}
+  .transcript{background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--accent);min-height:62px}
+  .transcript small{display:block;font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;opacity:.75}
+  .listen{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:999px;padding:14px;font-size:14px;font-weight:500}
+  .bars{display:flex;gap:3px;align-items:center;height:16px}
+  .bars span{width:3px;background:var(--bg);border-radius:2px;animation:bar 1s ease-in-out infinite}
+  .bars span:nth-child(2){animation-delay:.15s}.bars span:nth-child(3){animation-delay:.3s}.bars span:nth-child(4){animation-delay:.45s}
+  @keyframes bar{0%,100%{height:4px}50%{height:16px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* sections */
+  section{padding:80px 0;border-top:1px solid var(--line)}
+  .eyebrow{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,52px);line-height:1.02;letter-spacing:-.015em;margin-top:12px;max-width:640px;text-wrap:balance}
+  .sec-lede{color:var(--muted);margin-top:14px;max-width:560px;font-size:17px}
+
+  .steps{display:flex;flex-direction:column;gap:16px;margin-top:44px;list-style:none}
+  @media(min-width:820px){.steps{flex-direction:row}}
+  .step{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px}
+  .step-n{font:500 12px var(--mono);color:var(--accent)}
+  .step h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .step p{color:var(--muted);font-size:15px}
+  .step a{margin-top:auto;padding-top:8px;font-size:14px;font-weight:500;color:var(--accent);text-decoration:none}
+  .step a:hover{text-decoration:underline}
+
+  .privacy{background:var(--ink);color:var(--bg);border-top:none}
+  .privacy .eyebrow{color:#9EA3AA}
+  .privacy .sec-lede{color:#B9BDC3}
+  .privacy .wrap{display:flex;flex-direction:column;gap:40px}
+  @media(min-width:900px){.privacy .wrap{flex-direction:row;align-items:flex-start}.privacy .wrap>*{flex:1}}
+  .privacy p.extra{color:#B9BDC3;margin-top:14px;max-width:520px}
+  .privacy a.link{display:inline-block;margin-top:24px;color:#8FD1B6;font-weight:500;text-decoration:none}
+  .privacy a.link:hover{text-decoration:underline}
+  .ptable{border:1px solid #2C3036;border-radius:20px;overflow:hidden}
+  .prow{display:flex;justify-content:space-between;gap:16px;padding:20px 22px;border-top:1px solid #2C3036}
+  .prow:first-child{border-top:none}
+  .prow dt{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#9EA3AA;padding-top:2px}
+  .prow dd{text-align:right;font-size:15px}
+  .prow .tag{display:inline-block;margin-left:8px;width:8px;height:8px;border-radius:50%;background:#8FD1B6;vertical-align:middle}
+  .prow .tag.warn{background:var(--amber)}
+
+  .teams .wrap{display:flex;flex-direction:column;gap:40px}
+  @media(min-width:900px){.teams .wrap{flex-direction:row;align-items:center}.teams .wrap>*{flex:1}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .chip{font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+  .handoff{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:8px}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px}
+  .hrow:nth-child(odd){background:var(--bg)}
+  .hrow span:first-child{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .hrow span:last-child{font-size:15px;font-weight:500;text-align:right}
+  .hrow .edit{font-size:12px;color:var(--accent);font-weight:500}
+
+  .faq-list{margin-top:36px;border-top:1px solid var(--line);max-width:780px}
+  details{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;padding:22px 0;font-size:18px;font-weight:500;display:flex;justify-content:space-between;gap:16px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary .plus{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0;transition:transform .2s}
+  details[open] summary .plus{transform:rotate(45deg);background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  details p{padding:0 0 22px;color:var(--muted);max-width:640px}
+
+  .final{text-align:center}
+  .final h2{margin:12px auto 0}
+  .final .sec-lede{margin:14px auto 0}
+  .final .cta-row{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" data-i18n-aria="logoAria" aria-label="CatchKey home"><span class="logo-mark" aria-hidden="true"><span></span></span>CatchKey</a>
+    <nav data-i18n-aria="navAria" aria-label="Primary"><ul>
+      <li><a href="#how" data-i18n="navHow">How it works</a></li>
+      <li><a href="#privacy" data-i18n="navPrivacy">Privacy</a></li>
+      <li><a href="#teams" data-i18n="navTeams">Teams</a></li>
+      <li><a href="#faq" data-i18n="navFaq">FAQ</a></li>
+    </ul></nav>
+    <div class="nav-right">
+      <div class="lang" role="group" data-i18n-aria="langAria" aria-label="Language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true"><span aria-hidden="true">EN</span><span class="sr-only">English</span></button>
+        <button type="button" data-lang="es" lang="es" aria-pressed="false"><span aria-hidden="true">ES</span><span class="sr-only">Español</span></button>
+      </div>
+      <a class="btn btn-primary btn-sm nav-cta" href="https://catch-key.com" target="_blank" rel="noopener" data-i18n="navCta">Try the prototype</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="pill"><i aria-hidden="true"></i><span data-i18n="pill">Android beta in testing</span></span>
+        <h1 data-i18n="h1">Speak your answers.<br><em>Review</em> your form.</h1>
+        <p class="lede" data-i18n="lede">Choose your questions, then speak in English or Spanish. CatchKey fills in the answers it recognizes on your phone. Review the details and export to Word when you&apos;re ready.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://catch-key.com" target="_blank" rel="noopener"><span data-i18n="heroCta">Try the browser prototype</span> <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-ghost" href="#how" data-i18n="heroCta2">See how it works</a>
+        </div>
+        <p class="note" data-i18n="note"><b>No audio uploaded.</b> Speech recognition runs on your device.</p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone" role="img" data-i18n-aria="phoneAria" aria-label="CatchKey app filling in a client follow-up form from spoken answers: client name Alex Morgan, next step send the revised proposal, follow-up date Friday.">
+          <div class="screen" aria-hidden="true">
+            <div class="screen-top"><span>CatchKey</span><span id="screen-lang"><b>EN</b> / ES</span></div>
+            <div class="form-card">
+              <h3 data-i18n="formTitle">Client follow-up</h3>
+              <p class="sub" data-i18n="formSub">3 questions &middot; ready to review</p>
+              <div class="field"><label data-i18n="f1">Client name</label><div class="val"><span class="ph" data-i18n="listeningDots">Listening&hellip;</span><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2.5 6.5l2.5 2.5 4.5-5"/></svg></span><span class="txt">Alex Morgan</span></div></div>
+              <div class="field"><label data-i18n="f2">Next step</label><div class="val"><span class="ph">&mdash;</span><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2.5 6.5l2.5 2.5 4.5-5"/></svg></span><span class="txt" data-i18n="v2">Send the revised proposal</span></div></div>
+              <div class="field"><label data-i18n="f3">Follow-up date</label><div class="val"><span class="ph">&mdash;</span><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2"><path d="M2.5 6.5l2.5 2.5 4.5-5"/></svg></span><span class="txt" data-i18n="v3">Friday</span></div></div>
+            </div>
+            <div class="transcript"><small data-i18n="heardLabel">Heard on device</small><span id="heard">&ldquo;Client name is Alex Morgan&hellip;&rdquo;</span></div>
+            <div class="listen"><span class="bars"><span></span><span></span><span></span><span></span></span><span id="listen-label">Listening</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="navHow">How it works</p>
+      <h2 id="how-h" data-i18n="howH">From conversation to a completed form.</h2>
+      <ol class="steps">
+        <li class="step"><span class="step-n">01</span><h3 data-i18n="s1h">Choose your questions</h3><p data-i18n="s1p">Start with a template or add your own questions and keywords.</p><a href="https://catch-key.com" target="_blank" rel="noopener" data-i18n="s1a">Customize a template &rarr;</a></li>
+        <li class="step"><span class="step-n">02</span><h3 data-i18n="s2h">Have the conversation</h3><p data-i18n="s2p">Tap Start Listening, then say a question title or matching phrase near your answer.</p></li>
+        <li class="step"><span class="step-n">03</span><h3 data-i18n="s3h">Review and export</h3><p data-i18n="s3p">Correct a field, re-dictate an answer, or choose a date. Export to Word or delete the form.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="privacy" class="privacy" aria-labelledby="privacy-h">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" data-i18n="navPrivacy">Privacy</p>
+        <h2 id="privacy-h" data-i18n="privH">Speech recognition stays on your phone.</h2>
+        <p class="sec-lede" data-i18n="privLede">The Android beta uses an AI speech recognition model that runs on your device. CatchKey does not upload audio, save recordings, or keep conversation history.</p>
+        <p class="extra" data-i18n="privExtra">Answers stay in memory while you work. A Word file is created only when you choose to export.</p>
+        <a class="link" href="https://catch-key.com" target="_blank" rel="noopener" data-i18n="privLink">Read the privacy details &rarr;</a>
+      </div>
+      <dl class="ptable">
+        <div class="prow"><dt data-i18n="p1t">Audio files</dt><dd><span data-i18n="p1d">No recordings saved</span><span class="tag" aria-hidden="true"></span></dd></div>
+        <div class="prow"><dt data-i18n="p2t">Session answers</dt><dd><span data-i18n="p2d">Held in memory for the current form</span><span class="tag" aria-hidden="true"></span></dd></div>
+        <div class="prow"><dt data-i18n="p3t">Custom templates</dt><dd><span data-i18n="p3d">Encrypted app storage on Android</span><span class="tag" aria-hidden="true"></span></dd></div>
+        <div class="prow"><dt data-i18n="p4t">Exported files</dt><dd><span data-i18n="p4d">Local, unencrypted Word files</span><span class="tag warn" aria-hidden="true"></span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="teams" class="teams" aria-labelledby="teams-h">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" data-i18n="teamsEyebrow">For client-facing work</p>
+        <h2 id="teams-h" data-i18n="teamsH">Give every handoff the same questions.</h2>
+        <p class="sec-lede" data-i18n="teamsLede">Use a shared set of questions for client check-ins, discovery calls, or project handoffs. Workers can review names, owners, and dates before saving a form.</p>
+        <div class="chips"><span class="chip" data-i18n="c1">Independent professionals</span><span class="chip" data-i18n="c2">Businesses &amp; teams</span><span class="chip" data-i18n="c3">Project handoffs</span></div>
+      </div>
+      <div class="handoff" data-i18n-aria="handoffAria" aria-label="Example project handoff form">
+        <div class="hrow"><span data-i18n="h1l">Project</span><span data-i18n="h1v">Harbor St. renovation</span></div>
+        <div class="hrow"><span data-i18n="h2l">Owner</span><span>Priya Shah</span></div>
+        <div class="hrow"><span data-i18n="h3l">Due date</span><span data-i18n="h3v">Mar 14</span></div>
+        <div class="hrow"><span data-i18n="h4l">Open items</span><span data-i18n="h4v">Confirm tile order</span></div>
+        <div class="hrow"><span data-i18n="h5l">Status</span><span class="edit" data-i18n="h5v">Review before saving</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="navFaq">FAQ</p>
+      <h2 id="faq-h" data-i18n="faqH">A few practical questions.</h2>
+      <div class="faq-list">
+        <details><summary><span data-i18n="q1">Can I use it on my phone?</span><span class="plus" aria-hidden="true">+</span></summary><p data-i18n="a1">You can explore templates, typed answers and export in a browser. Private listening depends on your browser and device&apos;s on-device speech support. If it is unavailable, typed answers still work.</p></details>
+        <details><summary><span data-i18n="q2">Does CatchKey use AI?</span><span class="plus" aria-hidden="true">+</span></summary><p data-i18n="a2">Yes. The Android beta uses an AI model on your phone for speech recognition. CatchKey uses matching phrases to fill in the form and does not upload audio.</p></details>
+        <details><summary><span data-i18n="q3">Where are browser answers saved?</span><span class="plus" aria-hidden="true">+</span></summary><p data-i18n="a3">In the web prototype, answers stay in page memory for the current session. Export before you close or reload. Custom templates are saved in this browser; exported answers are unencrypted files you control.</p></details>
+        <details><summary><span data-i18n="q4">Is the Android app available?</span><span class="plus" aria-hidden="true">+</span></summary><p data-i18n="a4">The Android app is in beta testing. Public Google Play distribution has yet to begin.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="finalEyebrow">Get started</p>
+      <h2 id="final-h" data-i18n="finalH">Try the browser prototype.</h2>
+      <p class="sec-lede" data-i18n="finalLede">Use fictional details to see how it fits your work.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="https://catch-key.com" target="_blank" rel="noopener"><span data-i18n="finalCta">Open the prototype</span> <span aria-hidden="true">&rarr;</span></a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>&copy; 2026 CatchKey</span><span data-i18n="footer">Private voice forms for Android</span></div>
+</footer>
+
+<script>
+  const es = {
+    meta: {
+      title: 'CatchKey | Formularios de voz privados para Android',
+      description: 'Responde en voz alta en inglés o español. CatchKey completa tu formulario en tu teléfono. Revisa los detalles y exporta a Word.'
+    },
+    text: {
+      navHow: 'Cómo funciona', navPrivacy: 'Privacidad', navTeams: 'Equipos', navFaq: 'Preguntas',
+      navCta: 'Probar el prototipo',
+      pill: 'Beta de Android en pruebas',
+      h1: 'Di tus respuestas.<br><em>Revisa</em> tu formulario.',
+      lede: 'Elige tus preguntas y habla en inglés o español. CatchKey completa en tu teléfono las respuestas que reconoce. Revisa los detalles y exporta a Word cuando estés listo.',
+      heroCta: 'Probar el prototipo web', heroCta2: 'Ver cómo funciona',
+      note: '<b>No se sube audio.</b> El reconocimiento de voz funciona en tu dispositivo.',
+      formTitle: 'Seguimiento de cliente', formSub: '3 preguntas &middot; listo para revisar',
+      f1: 'Nombre del cliente', f2: 'Próximo paso', f3: 'Fecha de seguimiento',
+      listeningDots: 'Escuchando&hellip;', v2: 'Enviar la propuesta revisada', v3: 'Viernes',
+      heardLabel: 'Escuchado en el dispositivo',
+      howH: 'De la conversación a un formulario completo.',
+      s1h: 'Elige tus preguntas', s1p: 'Empieza con una plantilla o agrega tus propias preguntas y palabras clave.', s1a: 'Personalizar una plantilla &rarr;',
+      s2h: 'Ten la conversación', s2p: 'Toca Empezar a escuchar y di el título de una pregunta o una frase relacionada cerca de tu respuesta.',
+      s3h: 'Revisa y exporta', s3p: 'Corrige un campo, vuelve a dictar una respuesta o elige una fecha. Exporta a Word o elimina el formulario.',
+      privH: 'El reconocimiento de voz se queda en tu teléfono.',
+      privLede: 'La beta de Android usa un modelo de IA de reconocimiento de voz que funciona en tu dispositivo. CatchKey no sube audio, no guarda grabaciones ni conserva el historial de conversaciones.',
+      privExtra: 'Las respuestas permanecen en memoria mientras trabajas. Solo se crea un archivo de Word cuando eliges exportar.',
+      privLink: 'Leer los detalles de privacidad &rarr;',
+      p1t: 'Archivos de audio', p1d: 'No se guardan grabaciones',
+      p2t: 'Respuestas de la sesión', p2d: 'En memoria para el formulario actual',
+      p3t: 'Plantillas personalizadas', p3d: 'Almacenamiento cifrado de la app en Android',
+      p4t: 'Archivos exportados', p4d: 'Archivos de Word locales sin cifrar',
+      teamsEyebrow: 'Para trabajo con clientes',
+      teamsH: 'Haz las mismas preguntas en cada entrega.',
+      teamsLede: 'Usa un mismo conjunto de preguntas para reuniones de seguimiento, llamadas de descubrimiento o entregas de proyectos. Tu equipo puede revisar nombres, responsables y fechas antes de guardar un formulario.',
+      c1: 'Profesionales independientes', c2: 'Empresas y equipos', c3: 'Entregas de proyectos',
+      h1l: 'Proyecto', h1v: 'Renovación de Harbor St.', h2l: 'Responsable',
+      h3l: 'Fecha límite', h3v: '14 mar', h4l: 'Pendientes', h4v: 'Confirmar pedido de azulejos',
+      h5l: 'Estado', h5v: 'Revisar antes de guardar',
+      faqH: 'Algunas preguntas prácticas.',
+      q1: '¿Puedo usarlo en mi teléfono?',
+      a1: 'Puedes explorar plantillas, respuestas escritas y la exportación en un navegador. La escucha privada depende de que tu navegador y dispositivo admitan reconocimiento de voz local. Si no está disponible, las respuestas escritas siguen funcionando.',
+      q2: '¿CatchKey usa IA?',
+      a2: 'Sí. La beta de Android usa un modelo de IA en tu teléfono para el reconocimiento de voz. CatchKey usa frases coincidentes para completar el formulario y no sube audio.',
+      q3: '¿Dónde se guardan las respuestas en el navegador?',
+      a3: 'En el prototipo web, las respuestas permanecen en la memoria de la página durante la sesión actual. Exporta antes de cerrar o recargar. Las plantillas personalizadas se guardan en este navegador; las respuestas exportadas son archivos sin cifrar que tú controlas.',
+      q4: '¿Está disponible la app de Android?',
+      a4: 'La app de Android está en pruebas beta. Aún no ha comenzado la distribución pública en Google Play.',
+      finalEyebrow: 'Empieza', finalH: 'Prueba el prototipo web.',
+      finalLede: 'Usa datos ficticios para ver cómo se adapta a tu trabajo.',
+      finalCta: 'Abrir el prototipo',
+      footer: 'Formularios de voz privados para Android'
+    },
+    aria: {
+      logoAria: 'Inicio de CatchKey', navAria: 'Principal', langAria: 'Idioma',
+      phoneAria: 'La app CatchKey completa un formulario de seguimiento de cliente a partir de respuestas habladas: nombre del cliente Alex Morgan, próximo paso enviar la propuesta revisada, fecha de seguimiento viernes.',
+      handoffAria: 'Ejemplo de formulario de entrega de proyecto'
+    },
+    demo: {
+      lines: ['\u201cEl nombre del cliente es Alex Morgan\u2026\u201d', '\u201cPróximo paso, enviar la propuesta revisada.\u201d', '\u201cHagamos seguimiento el viernes.\u201d', 'Formulario listo para revisar.'],
+      listening: 'Escuchando', review: 'Revisar respuestas'
+    }
+  };
+
+  const textEls = [...document.querySelectorAll('[data-i18n]')];
+  const ariaEls = [...document.querySelectorAll('[data-i18n-aria]')];
+  const metaDesc = document.querySelector('meta[name="description"]');
+
+  const en = {
+    meta: { title: document.title, description: metaDesc.content },
+    text: Object.fromEntries(textEls.map(el => [el.dataset.i18n, el.innerHTML])),
+    aria: Object.fromEntries(ariaEls.map(el => [el.dataset.i18nAria, el.getAttribute('aria-label')])),
+    demo: {
+      lines: ['\u201cClient name is Alex Morgan\u2026\u201d', '\u201cNext step, send the revised proposal.\u201d', '\u201cLet\u2019s follow up Friday.\u201d', 'Form ready to review.'],
+      listening: 'Listening', review: 'Review answers'
+    }
+  };
+  const dict = { en, es };
+  let lang = 'en';
+
+  const fields = [...document.querySelectorAll('.field')];
+  const heard = document.getElementById('heard');
+  const label = document.getElementById('listen-label');
+  const screenLang = document.getElementById('screen-lang');
+  const langButtons = [...document.querySelectorAll('[data-lang]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let step = 0;
+
+  function renderDemo(){
+    const d = dict[lang].demo;
+    if (step === 0) { heard.textContent = d.lines[0]; label.textContent = d.listening; }
+    else if (step <= fields.length) { heard.textContent = d.lines[step - 1]; label.textContent = d.listening; }
+    else { heard.textContent = d.lines[3]; label.textContent = d.review; }
+  }
+
+  function setLang(next){
+    lang = next;
+    const d = dict[lang];
+    document.documentElement.lang = lang;
+    document.title = d.meta.title;
+    metaDesc.content = d.meta.description;
+    textEls.forEach(el => { const v = d.text[el.dataset.i18n]; if (v !== undefined) el.innerHTML = v; });
+    ariaEls.forEach(el => { const v = d.aria[el.dataset.i18nAria]; if (v !== undefined) el.setAttribute('aria-label', v); });
+    langButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    screenLang.innerHTML = lang === 'en' ? '<b>EN</b> / ES' : 'EN / <b>ES</b>';
+    renderDemo();
+  }
+
+  langButtons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  function tick(){
+    if (step < fields.length) { fields[step].classList.add('filled'); step++; }
+    else if (step === fields.length) { step++; }
+    else { fields.forEach(f => f.classList.remove('filled')); step = 0; }
+    renderDemo();
+  }
+
+  const initial = new URLSearchParams(location.search).get('lang');
+  if (initial === 'es') setLang('es');
+
+  if (reduce) { fields.forEach(f => f.classList.add('filled')); step = fields.length + 1; renderDemo(); }
+  else { renderDemo(); setTimeout(tick, 700); setInterval(tick, 1900); }
+</script>
+</body>
+</html>
